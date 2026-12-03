@@ -1,69 +1,6 @@
 {
   "points": [
     {
-      "timestamp": "2026-10-18T06:00:41.922Z",
-      "totalDownloads": 9040,
-      "stars": 31,
-      "views14d": 671,
-      "viewUniques14d": 158,
-      "clones14d": 509,
-      "cloneUniques14d": 71
-    },
-    {
-      "timestamp": "2026-10-18T11:19:03.059Z",
-      "totalDownloads": 9052,
-      "stars": 31,
-      "views14d": 671,
-      "viewUniques14d": 158,
-      "clones14d": 509,
-      "cloneUniques14d": 71
-    },
-    {
-      "timestamp": "2026-10-18T15:57:09.771Z",
-      "totalDownloads": 9071,
-      "stars": 31,
-      "views14d": 671,
-      "viewUniques14d": 158,
-      "clones14d": 509,
-      "cloneUniques14d": 71
-    },
-    {
-      "timestamp": "2026-10-18T18:40:50.660Z",
-      "totalDownloads": 9080,
-      "stars": 31,
-      "views14d": 671,
-      "viewUniques14d": 158,
-      "clones14d": 509,
-      "cloneUniques14d": 71
-    },
-    {
-      "timestamp": "2026-10-18T21:33:25.537Z",
-      "totalDownloads": 9097,
-      "stars": 31,
-      "views14d": 671,
-      "viewUniques14d": 158,
-      "clones14d": 509,
-      "cloneUniques14d": 71
-    },
-    {
-      "timestamp": "2026-10-19T00:13:58.839Z",
-      "totalDownloads": 9106,
-      "stars": 31,
-      "views14d": 671,
-      "viewUniques14d": 158,
-      "clones14d": 509,
-      "cloneUniques14d": 71
-    },
-    {
-      "timestamp": "2026-10-19T04:53:12.462Z",
-      "totalDownloads": 9111,
-      "stars": 31,
-      "views14d": 671,
-      "viewUniques14d": 158,
-      "clones14d": 509,
-      "cloneUniques14d": 71
-    },
-    {
       "timestamp": "2026-10-19T10:52:42.558Z",
       "totalDownloads": 9116,
       "stars": 31,
@@ -1497,6 +1434,15 @@
     {
       "timestamp": "2026-12-02T04:37:50.383Z",
       "totalDownloads": 12501,
+      "stars": 37,
+      "views14d": 671,
+      "viewUniques14d": 158,
+      "clones14d": 509,
+      "cloneUniques14d": 71
+    },
+    {
+      "timestamp": "2026-12-03T05:11:46.575Z",
+      "totalDownloads": 12533,
       "stars": 37,
       "views14d": 671,
       "viewUniques14d": 158,
