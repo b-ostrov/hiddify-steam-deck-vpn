@@ -9,9 +9,20 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 VERSION="$(ROOT_DIR="$ROOT_DIR" python3 - <<'PY'
 import json
 import os
+import sys
 from pathlib import Path
 root = Path(os.environ["ROOT_DIR"])
-print(json.loads((root / "decky-hiddify/plugin.json").read_text())["version"])
+plugin = json.loads((root / "decky-hiddify/plugin.json").read_text())
+pkg = json.loads((root / "decky-hiddify/package.json").read_text())
+plugin_ver = plugin.get("version")
+pkg_ver = pkg.get("version")
+if not plugin_ver or plugin_ver != pkg_ver:
+    sys.exit(f"Version mismatch: plugin.json={plugin_ver!r} != package.json={pkg_ver!r}")
+repo = pkg.get("repository")
+repo_url = repo.get("url") if isinstance(repo, dict) else repo
+if not repo_url or "b-ostrov/hiddify-steam-deck-vpn" not in str(repo_url):
+    sys.exit(f"package.json missing valid repository field: {repo!r}")
+print(plugin_ver)
 PY
 )"
 
@@ -51,6 +62,10 @@ do
         echo "package.json missing in $archive" >&2
         exit 1
     fi
+    if unzip -p "$archive" decky-hiddify/main.py | grep -qE '/usr/bin/ip \*|/usr/bin/fuser \*'; then
+        echo "Unsafe wildcard sudoers rule detected in $archive" >&2
+        exit 1
+    fi
 done
 
-echo "Built decky-hiddify-v${VERSION}.zip with package.json included"
+echo "Built decky-hiddify-v${VERSION}.zip with package.json, repository identity, and restricted sudoers verified"

@@ -238,15 +238,23 @@ else
     warn "setcap not found — VPN requires root or AmbientCapabilities"
 fi
 
-# Passwordless sudo for HiddifyCli and cleanup helpers used by the Decky plugin
+# Passwordless sudo for HiddifyCli and restricted cleanup helpers used by the Decky plugin
 SUDOERS_FILE="/etc/sudoers.d/zz-hiddify"
-cat > "$SUDOERS_FILE" <<EOF
-deck ALL=(ALL) NOPASSWD: $INSTALL_DIR/HiddifyCli *
+SUDOERS_TMP="/etc/sudoers.d/.zz-hiddify.tmp"
+cat > "$SUDOERS_TMP" <<EOF
+deck ALL=(root) NOPASSWD: $INSTALL_DIR/HiddifyCli *
 deck ALL=(root) NOPASSWD: /usr/bin/ip link delete tun0
-deck ALL=(ALL) NOPASSWD: /usr/bin/fuser *
+deck ALL=(root) NOPASSWD: /usr/bin/fuser -k 17078/tcp
 EOF
-chmod 0440 "$SUDOERS_FILE"
-ok "Passwordless sudo configured for HiddifyCli and cleanup helpers"
+chown root:root "$SUDOERS_TMP" 2>/dev/null || true
+chmod 0440 "$SUDOERS_TMP"
+if command -v visudo >/dev/null 2>&1 && ! visudo -cf "$SUDOERS_TMP" >/dev/null 2>&1; then
+    rm -f "$SUDOERS_TMP"
+    warn "Generated sudoers file failed visudo validation — skipped $SUDOERS_FILE"
+else
+    mv -f "$SUDOERS_TMP" "$SUDOERS_FILE"
+    ok "Passwordless sudo configured for HiddifyCli and restricted cleanup helpers"
+fi
 
 # Polkit rule — allow deck user to configure DNS/routes without password prompts.
 # SteamOS can ask through either systemd-resolved (resolve1) or systemd-networkd
