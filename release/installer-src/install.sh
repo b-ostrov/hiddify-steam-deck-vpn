@@ -54,32 +54,15 @@ info "Installer debug log: $INSTALL_LOG"
 
 # ── Uninstall menu (shown when already installed) ───────────────────────────────
 
-uninstall_hiddify() {
-    info "Uninstalling Hiddify..."
-
-    # ── 1. Stop all processes ───────────────────────────────────────────────
-
+stop_hiddify_processes() {
     info "  Stopping all Hiddify processes..."
 
-    # Stop system service (may have been created by the GUI app)
+    # Stop system services (including Hiddify v5.9+ HiddifyAdminBG.service)
     systemctl stop hiddify.service 2>/dev/null || true
-    systemctl disable hiddify.service 2>/dev/null || true
-    rm -f /etc/systemd/system/hiddify.service
-    systemctl daemon-reload 2>/dev/null || true
+    systemctl stop HiddifyAdminBG.service 2>/dev/null || true
 
     # Stop user service (used by Decky plugin)
-    su -l deck -c "XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus systemctl --user stop hiddify 2>/dev/null; systemctl --user disable hiddify 2>/dev/null; systemctl --user daemon-reload 2>/dev/null" 2>/dev/null || true
-    rm -f /home/deck/.config/systemd/user/hiddify.service
-
-    # Kill GUI process (may be launched as ./hiddify — match by process name)
-    pkill -TERM -x hiddify 2>/dev/null || true
-    sleep 1
-    pkill -KILL -x hiddify 2>/dev/null || true
-
-    # Kill CLI (HiddifyCli run / any variant)
-    pkill -TERM -f "HiddifyC[l]i" 2>/dev/null || true
-    sleep 1
-    pkill -KILL -f "HiddifyC[l]i" 2>/dev/null || true
+    su -l deck -c "XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus systemctl --user stop hiddify 2>/dev/null" 2>/dev/null || true
 
     # Stop transient GUI-managed services (app-hiddify@<uuid>.service)
     su -l deck -c "XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus systemctl --user list-units 'app-hiddify@*.service' --no-legend --plain --no-pager 2>/dev/null" 2>/dev/null \
@@ -88,9 +71,37 @@ uninstall_hiddify() {
             [ -n "$unit" ] && su -l deck -c "XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus systemctl --user stop '$unit' 2>/dev/null" 2>/dev/null || true
           done
 
+    # Kill GUI process (may be launched as ./hiddify — match by process name)
+    pkill -TERM -x hiddify 2>/dev/null || true
+    sleep 1
+    pkill -KILL -x hiddify 2>/dev/null || true
+
+    # Kill CLI (HiddifyCli run / admin_bgservice / any variant)
+    pkill -TERM -f "HiddifyC[l]i" 2>/dev/null || true
+    sleep 1
+    pkill -KILL -f "HiddifyC[l]i" 2>/dev/null || true
+
     # Free gRPC port and remove tun0 interface
     fuser -k 17078/tcp 2>/dev/null || true
     ip link delete tun0 2>/dev/null || true
+}
+
+uninstall_hiddify() {
+    info "Uninstalling Hiddify..."
+
+    # ── 1. Stop all processes ───────────────────────────────────────────────
+    stop_hiddify_processes
+
+    # Disable & remove system services (including Hiddify v5.9+ HiddifyAdminBG.service)
+    systemctl disable hiddify.service 2>/dev/null || true
+    systemctl disable HiddifyAdminBG.service 2>/dev/null || true
+    rm -f /etc/systemd/system/hiddify.service /etc/systemd/system/HiddifyAdminBG.service
+    rm -rf /var/lib/hiddify-admin-bgservice
+    systemctl daemon-reload 2>/dev/null || true
+
+    # Disable & remove user service
+    su -l deck -c "XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus systemctl --user disable hiddify 2>/dev/null; systemctl --user daemon-reload 2>/dev/null" 2>/dev/null || true
+    rm -f /home/deck/.config/systemd/user/hiddify.service
 
     # ── 2. Remove Decky plugin ──────────────────────────────────────────────
 
@@ -164,6 +175,9 @@ fi
 
 echo ""
 info "[1/6] Installing files to $INSTALL_DIR..."
+
+# Stop any running Hiddify / Game Mode / HiddifyAdminBG processes before replacing binaries
+stop_hiddify_processes
 
 # SteamOS: /usr is a read-only filesystem; /opt lives on a separate persistent partition
 if [ $IS_STEAMDECK -eq 1 ]; then
@@ -328,8 +342,11 @@ else
 fi
 
 # GUI wrapper script (used by the desktop shortcut)
+# Stop Game Mode managed VPN service before launching Desktop GUI so they never
+# collide on 127.0.0.1:17078 (Hiddify v5.9+ uses mTLS gRPC) or tun0.
 cat > "$INSTALL_DIR/hiddify-gui" << 'WRAPPER'
 #!/bin/bash
+systemctl --user stop hiddify 2>/dev/null || true
 cd "$(dirname "$(readlink -f "$0")")"
 exec ./hiddify "$@"
 WRAPPER

@@ -1049,6 +1049,12 @@ class AlreadyInstalledWindow(Gtk.Window):
             def _uninstall_thread():
                 cmds = [
                     ["sudo", "-S", "bash", "-c",
+                     "systemctl stop HiddifyAdminBG.service hiddify.service 2>/dev/null || true; "
+                     "systemctl disable HiddifyAdminBG.service hiddify.service 2>/dev/null || true; "
+                     "rm -f /etc/systemd/system/HiddifyAdminBG.service /etc/systemd/system/hiddify.service; "
+                     "rm -rf /var/lib/hiddify-admin-bgservice; "
+                     "systemctl daemon-reload 2>/dev/null || true"],
+                    ["sudo", "-S", "bash", "-c",
                      "su -l deck -c 'XDG_RUNTIME_DIR=/run/user/1000 "
                      "systemctl --user stop hiddify 2>/dev/null; "
                      "systemctl --user disable hiddify 2>/dev/null' 2>/dev/null || true"],
