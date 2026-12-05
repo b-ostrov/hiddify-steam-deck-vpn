@@ -314,7 +314,7 @@ class Plugin:
             "stderr": (revert.stderr or "").strip()[-300:],
         }
 
-        fuser = self._sudo_run(["/usr/bin/fuser", "-k", "17078/tcp"])
+        fuser = self._sudo_run(["/usr/bin/fuser", "-k", f"{GRPC_PORT}/tcp"])
         result["fuser_kill_17078"] = {
             "rc": fuser.returncode,
             "stderr": (fuser.stderr or "").strip()[-300:],
@@ -1462,7 +1462,7 @@ WantedBy=default.target
         SteamOS CA bundle; on a CA-verification failure only, retries once with
         verification disabled so odd/self-signed endpoints still work (the
         downloaded payload is validated by HiddifyCli parse afterwards)."""
-        request = urllib.request.Request(url, headers={"User-Agent": "hiddify-steam-deck/1.3.18"})
+        request = urllib.request.Request(url, headers={"User-Agent": f"hiddify-steam-deck/{PLUGIN_VERSION}"})
         info = {"tls_verified": True}
         try:
             with urllib.request.urlopen(request, timeout=30, context=self._ssl_context_for_download()) as response:
@@ -2380,11 +2380,25 @@ WantedBy=default.target
         # Re-apply sudoers + polkit on every load (survives SteamOS A/B updates)
         try:
             sudoers_path = "/etc/sudoers.d/zz-hiddify"
-            with open(sudoers_path, "w") as f:
-                f.write(f"deck ALL=(ALL) NOPASSWD: {CLI_PATH} *\n")
-                f.write("deck ALL=(ALL) NOPASSWD: /usr/bin/ip *\n")
-                f.write("deck ALL=(ALL) NOPASSWD: /usr/bin/fuser *\n")
-            os.chmod(sudoers_path, 0o440)
+            sudoers_tmp = "/etc/sudoers.d/.zz-hiddify.tmp"
+            sudoers_content = (
+                f"deck ALL=(root) NOPASSWD: {CLI_PATH} *\n"
+                "deck ALL=(root) NOPASSWD: /usr/bin/ip link delete tun0\n"
+                f"deck ALL=(root) NOPASSWD: /usr/bin/fuser -k {GRPC_PORT}/tcp\n"
+            )
+            with open(sudoers_tmp, "w") as f:
+                f.write(sudoers_content)
+            os.chmod(sudoers_tmp, 0o440)
+            visudo_bin = next(
+                (p for p in ("/usr/bin/visudo", "/usr/sbin/visudo") if os.path.exists(p)),
+                None,
+            )
+            if visudo_bin:
+                check = subprocess.run([visudo_bin, "-cf", sudoers_tmp], capture_output=True, text=True)
+                if check.returncode != 0:
+                    os.remove(sudoers_tmp)
+                    raise RuntimeError(f"visudo validation failed: {(check.stderr or check.stdout or '').strip()}")
+            os.replace(sudoers_tmp, sudoers_path)
         except Exception as e:
             decky.logger.warning(f"Could not write sudoers: {e}")
 

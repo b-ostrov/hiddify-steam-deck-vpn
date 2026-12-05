@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
-const owner = process.env.GITHUB_REPOSITORY_OWNER || "denmrnngp-cloud";
+const owner = process.env.GITHUB_REPOSITORY_OWNER || "b-ostrov";
 const repo = (process.env.GITHUB_REPOSITORY || `${owner}/hiddify-steam-deck-vpn`).split("/")[1];
 const historyPath = "assets/stats-history.json";
 const tickerPath = "assets/stats-ticker.svg";

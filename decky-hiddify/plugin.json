@@ -1,9 +1,9 @@
 {
   "name": "Hiddify VPN",
-  "author": "denmrnngp-cloud",
+  "author": "b-ostrov",
   "flags": [],
   "api_version": 2,
-  "version": "1.3.18",
+  "version": "1.3.19",
   "publish": {
     "tags": [
       "vpn",
@@ -12,7 +12,7 @@
       "proxy",
       "sing-box"
     ],
-    "description": "Control Hiddify VPN from Game Mode. Toggle VPN on/off, switch profiles, view connection status. Requires Hiddify installed via the installer \u2014 see github.com/denmrnngp-cloud/hiddify-steam-deck-vpn",
-    "image": "https://raw.githubusercontent.com/denmrnngp-cloud/hiddify-steam-deck-vpn/main/assets/project-icon.png"
+    "description": "Control Hiddify VPN from Game Mode. Toggle VPN on/off, switch profiles, view connection status. Requires Hiddify installed via the installer \u2014 see github.com/b-ostrov/hiddify-steam-deck-vpn",
+    "image": "https://raw.githubusercontent.com/b-ostrov/hiddify-steam-deck-vpn/main/assets/project-icon.png"
   }
 }

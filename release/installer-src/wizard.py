@@ -1062,6 +1062,14 @@ class AlreadyInstalledWindow(Gtk.Window):
                      "/home/deck/Desktop/hiddify.desktop"],
                     ["sudo", "-S", "rm", "-rf",
                      "/home/deck/homebrew/plugins/decky-hiddify"],
+                    ["sudo", "-S", "rm", "-f",
+                     "/etc/sudoers.d/hiddify",
+                     "/etc/sudoers.d/zz-hiddify",
+                     "/etc/sudoers.d/zz-deck-nopasswd",
+                     "/etc/polkit-1/rules.d/10-hiddify.rules",
+                     "/usr/share/polkit-1/rules.d/10-hiddify.rules"],
+                    ["sudo", "-S", "bash", "-c",
+                     "systemctl restart polkit 2>/dev/null || true"],
                     ["sudo", "-S", "bash", "-c",
                      "su -l deck -c "
                      "'gtk-update-icon-cache ~/.local/share/icons/hicolor/ 2>/dev/null' "

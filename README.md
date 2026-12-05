@@ -1,8 +1,8 @@
 # VPN for Steam Deck / SteamOS — Hiddify Decky Game Mode Plugin
 
-<img src="https://raw.githubusercontent.com/denmrnngp-cloud/hiddify-steam-deck-vpn/main/assets/cover.png" alt="Hiddify VPN for Steam Deck and SteamOS with Decky Loader Game Mode plugin" width="100%"/>
+<img src="https://raw.githubusercontent.com/b-ostrov/hiddify-steam-deck-vpn/main/assets/cover.png" alt="Hiddify VPN for Steam Deck and SteamOS with Decky Loader Game Mode plugin" width="100%"/>
 
-<img src="https://raw.githubusercontent.com/denmrnngp-cloud/hiddify-steam-deck-vpn/main/assets/stats-ticker.svg" alt="Live project stats: weekly downloads, repository visits, clones, stars, and star request" width="100%"/>
+<img src="https://raw.githubusercontent.com/b-ostrov/hiddify-steam-deck-vpn/main/assets/stats-ticker.svg" alt="Live project stats: weekly downloads, repository visits, clones, stars, and star request" width="100%"/>
 
 ## 💖 Support This Project
 
@@ -69,33 +69,33 @@ More details: [Steam Deck VPN for Game Mode and Desktop Mode](docs/steam-deck-vp
 
 ## Latest Release
 
-Latest stable build: **v1.3.18**
+Latest stable build: **v1.3.19**
 
-- Release: https://github.com/denmrnngp-cloud/hiddify-steam-deck-vpn/releases/tag/v1.3.18
-- Installer: `Hiddify-linux-x64-v1.3.18.bin`
-- Decky plugin: `decky-hiddify-v1.3.18.zip`
+- Release: https://github.com/b-ostrov/hiddify-steam-deck-vpn/releases/tag/v1.3.19
+- Installer: `Hiddify-linux-x64-v1.3.19.bin`
+- Decky plugin: `decky-hiddify-v1.3.19.zip`
 
-This release adds **update servers while the VPN is connected** (the long-requested [#13](https://github.com/denmrnngp-cloud/hiddify-steam-deck-vpn/issues/13) catch-22 for geo-blocked users) and fixes the **installer hiding buttons under the taskbar** ([#12](https://github.com/denmrnngp-cloud/hiddify-steam-deck-vpn/issues/12)). Pressing ↻ while connected now downloads the subscription through the active tun0 and **hot-applies the new servers immediately with no VPN drop** — sing-box reloads via its Clash API without tearing down the TUN interface. It builds on v1.3.17's server-selector pills, v1.3.16's HTTPS subscription fix, and preserves all SteamOS authorization fixes for DNS/domain/default-route changes after reinstall or reboot.
+This security & maintenance release builds on v1.3.18 to **restrict passwordless sudo rules** ([#15](https://github.com/b-ostrov/hiddify-steam-deck-vpn/issues/15), [#16](https://github.com/b-ostrov/hiddify-steam-deck-vpn/pull/16) — thanks to [@denlo-0](https://github.com/denlo-0)) and **add DeckyHub repository identity** in `package.json` ([#17](https://github.com/b-ostrov/hiddify-steam-deck-vpn/issues/17) — thanks to [@mazillka](https://github.com/mazillka)). `/etc/sudoers.d/zz-hiddify` now allows only `/usr/bin/ip link delete tun0` and `/usr/bin/fuser -k 17078/tcp` as `root`, written atomically with `visudo -cf` validation, eliminating arbitrary `ip netns exec` / `fuser` privilege escalation. It preserves v1.3.18's zero-drop refresh-over-VPN hot-apply ([#13](https://github.com/b-ostrov/hiddify-steam-deck-vpn/issues/13)), installer taskbar scroll fix ([#12](https://github.com/b-ostrov/hiddify-steam-deck-vpn/issues/12)), server-selector pills, HTTPS CA fix, and all SteamOS DNS/route polkit rules.
 
 ## Demo
 
 ### Installer and basic VPN toggle
 
-<a href="https://github.com/denmrnngp-cloud/hiddify-steam-deck-vpn/releases/download/v1.2.0/demo.mp4">
-  <img src="https://raw.githubusercontent.com/denmrnngp-cloud/hiddify-steam-deck-vpn/main/assets/demo.gif" alt="Demo — Hiddify VPN installer and VPN toggle in Desktop and Game Mode" width="100%"/>
+<a href="https://github.com/b-ostrov/hiddify-steam-deck-vpn/releases/download/v1.2.0/demo.mp4">
+  <img src="https://raw.githubusercontent.com/b-ostrov/hiddify-steam-deck-vpn/main/assets/demo.gif" alt="Demo — Hiddify VPN installer and VPN toggle in Desktop and Game Mode" width="100%"/>
 </a>
 
-▶ [Download / watch full demo (mp4)](https://github.com/denmrnngp-cloud/hiddify-steam-deck-vpn/releases/download/v1.2.0/demo.mp4)
+▶ [Download / watch full demo (mp4)](https://github.com/b-ostrov/hiddify-steam-deck-vpn/releases/download/v1.2.0/demo.mp4)
 
 ### Game Mode profiles and server selection
 
-<a href="https://raw.githubusercontent.com/denmrnngp-cloud/hiddify-steam-deck-vpn/main/assets/game-mode-profiles-demo.mp4">
-  <img src="https://raw.githubusercontent.com/denmrnngp-cloud/hiddify-steam-deck-vpn/main/assets/game-mode-profiles-demo.gif" alt="Demo — Hiddify VPN Decky plugin profile and server selection in Game Mode" width="100%"/>
+<a href="https://raw.githubusercontent.com/b-ostrov/hiddify-steam-deck-vpn/main/assets/game-mode-profiles-demo.mp4">
+  <img src="https://raw.githubusercontent.com/b-ostrov/hiddify-steam-deck-vpn/main/assets/game-mode-profiles-demo.gif" alt="Demo — Hiddify VPN Decky plugin profile and server selection in Game Mode" width="100%"/>
 </a>
 
 This demo shows the Decky plugin in Game Mode with both single-server and multi-server profiles. The server selector appears only for profiles where server choice is available.
 
-▶ [Download / watch Game Mode profile and server selection demo (mp4)](https://raw.githubusercontent.com/denmrnngp-cloud/hiddify-steam-deck-vpn/main/assets/game-mode-profiles-demo.mp4)
+▶ [Download / watch Game Mode profile and server selection demo (mp4)](https://github.com/b-ostrov/hiddify-steam-deck-vpn/main/assets/game-mode-profiles-demo.mp4)
 
 ---
 
@@ -103,8 +103,8 @@ This demo shows the Decky plugin in Game Mode with both single-server and multi-
 
 | File | Description |
 |------|-------------|
-| `Hiddify-linux-x64-v1.3.18.bin` | Self-extracting installer (~51 MB). Installs the desktop client and bundled Decky plugin |
-| `decky-hiddify-v1.3.18.zip` | Standalone Decky plugin archive for manual install or debugging |
+| `Hiddify-linux-x64-v1.3.19.bin` | Self-extracting installer (~51 MB). Installs the desktop client and bundled Decky plugin |
+| `decky-hiddify-v1.3.19.zip` | Standalone Decky plugin archive for manual install or debugging |
 | `installer-src/` | Installer source (install.sh + all bundled files) |
 
 ---
@@ -125,9 +125,9 @@ Open **Konsole** and run:
 
 ```bash
 cd ~/Downloads
-curl -L -o Hiddify-linux-x64-v1.3.18.bin \
-  https://github.com/denmrnngp-cloud/hiddify-steam-deck-vpn/releases/download/v1.3.18/Hiddify-linux-x64-v1.3.18.bin
-chmod +x Hiddify-linux-x64-v1.3.18.bin
+curl -L -o Hiddify-linux-x64-v1.3.19.bin \
+  https://github.com/b-ostrov/hiddify-steam-deck-vpn/releases/download/v1.3.19/Hiddify-linux-x64-v1.3.19.bin
+chmod +x Hiddify-linux-x64-v1.3.19.bin
 ```
 
 ### 2. Run the installer
@@ -135,7 +135,7 @@ chmod +x Hiddify-linux-x64-v1.3.18.bin
 From the same Konsole window:
 
 ```bash
-bash ~/Downloads/Hiddify-linux-x64-v1.3.18.bin
+bash ~/Downloads/Hiddify-linux-x64-v1.3.19.bin
 ```
 
 The installer automatically:
@@ -174,10 +174,10 @@ The `.bin` installer already installs the bundled Decky plugin. Manual plugin in
 
 ```bash
 cd ~/Downloads
-curl -L -o decky-hiddify-v1.3.18.zip \
-  https://github.com/denmrnngp-cloud/hiddify-steam-deck-vpn/releases/download/v1.3.18/decky-hiddify-v1.3.18.zip
+curl -L -o decky-hiddify-v1.3.19.zip \
+  https://github.com/b-ostrov/hiddify-steam-deck-vpn/releases/download/v1.3.19/decky-hiddify-v1.3.19.zip
 sudo rm -rf /home/deck/homebrew/plugins/decky-hiddify
-sudo unzip -o decky-hiddify-v1.3.18.zip -d /home/deck/homebrew/plugins/
+sudo unzip -o decky-hiddify-v1.3.19.zip -d /home/deck/homebrew/plugins/
 sudo systemctl restart plugin_loader
 ```
 
@@ -254,7 +254,7 @@ journalctl --user -u hiddify -f
 | Caps reset after patchelf | setcap applied strictly **after** patchelf |
 | systemd user service on SteamOS | User service in `~/.config/systemd/user/` (survives OS updates) |
 | `LD_LIBRARY_PATH` ignored with setcap | Absolute RUNPATH via patchelf instead of `LD_LIBRARY_PATH` |
-| Sudo password prompt on every VPN toggle | `/etc/sudoers.d/zz-hiddify` grants passwordless access only for HiddifyCli and cleanup helpers used by the Decky plugin |
+| Sudo password prompt on every VPN toggle | `/etc/sudoers.d/zz-hiddify` grants passwordless `(root)` access strictly for `HiddifyCli`, `/usr/bin/ip link delete tun0`, and `/usr/bin/fuser -k 17078/tcp` (validated via `visudo -cf`) |
 | SteamOS A/B update resets `/etc/` and `/usr/` | Plugin tries to re-apply on load; installer handles it during reinstall |
 | `pkill` killing plugin itself | Bracket trick: `pkill -f '/opt/hiddify/hiddif[y]'` — won't match plugin path |
 | `systemctl --user` failing in plugin subprocess | Set `DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus` + `XDG_RUNTIME_DIR=/run/user/1000` |
@@ -287,7 +287,7 @@ cd ~/.local/share/app.hiddify.com
 
 ---
 
-## Decky Plugin (v1.3.18)
+## Decky Plugin (v1.3.19)
 
 The `decky-hiddify` plugin adds VPN control to Quick Access Menu (the `···` button).
 
@@ -350,7 +350,7 @@ Three large upstream binaries are **not** included in this repo. Download them f
 Then rebuild the self-extracting installer:
 
 ```bash
-makeself --nox11 release/installer-src/ Hiddify-linux-x64-v1.3.18.bin "Hiddify VPN v1.3.18" bash setup.sh
+makeself --nox11 release/installer-src/ Hiddify-linux-x64-v1.3.19.bin "Hiddify VPN v1.3.19" bash setup.sh
 ```
 
 ### Decky Plugin
