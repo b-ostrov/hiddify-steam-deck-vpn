@@ -272,6 +272,9 @@ POLKIT_RULE='polkit.addRule(function(action, subject) {
         "org.freedesktop.resolve1.set-llmnr": YES,
         "org.freedesktop.resolve1.set-mdns": YES,
         "org.freedesktop.resolve1.revert": YES,
+        "org.freedesktop.resolve1.flush-caches": YES,
+        "org.freedesktop.resolve1.reset-server-features": YES,
+        "org.freedesktop.resolve1.reset-statistics": YES,
         "org.freedesktop.network1.set-domains": YES,
         "org.freedesktop.network1.set-default-route": YES,
         "org.freedesktop.network1.set-dns-servers": YES,
@@ -281,10 +284,15 @@ POLKIT_RULE='polkit.addRule(function(action, subject) {
         "org.freedesktop.network1.set-llmnr": YES,
         "org.freedesktop.network1.set-mdns": YES,
         "org.freedesktop.network1.revert-dns": YES,
+        "org.freedesktop.network1.reconfigure": YES,
+        "org.freedesktop.network1.reload": YES,
+        "org.freedesktop.network1.renew": YES,
+        "org.freedesktop.network1.forcerenew": YES,
         "org.freedesktop.NetworkManager.network-control": YES,
         "org.freedesktop.NetworkManager.reload": YES,
         "org.freedesktop.NetworkManager.settings.modify.global-dns": YES,
         "org.freedesktop.NetworkManager.settings.modify.system": YES,
+        "org.freedesktop.NetworkManager.settings.modify.own": YES,
         "org.freedesktop.NetworkManager.wifi.share.open": YES
     };
     if (subject.user == "deck") {

@@ -759,20 +759,35 @@ WantedBy=default.target
     def _selectable_servers_from_config(self, config: dict) -> list:
         servers = []
         seen_tags = set()
-        for outbound in config.get("outbounds", []):
-            if not isinstance(outbound, dict) or self._is_hidden_outbound(outbound):
+        for source_key in ("outbounds", "endpoints"):
+            items = config.get(source_key, [])
+            if not isinstance(items, list):
                 continue
-            tag = outbound.get("tag")
-            if not tag or tag in seen_tags:
-                continue
-            seen_tags.add(tag)
-            servers.append({
-                "tag": tag,
-                "name": self._display_server_name(tag),
-                "type": str(outbound.get("type") or "unknown"),
-                "server": str(outbound.get("server") or outbound.get("address") or ""),
-                "port": str(outbound.get("server_port") or outbound.get("port") or ""),
-            })
+            for item in items:
+                if not isinstance(item, dict) or self._is_hidden_outbound(item):
+                    continue
+                tag = item.get("tag")
+                if not tag or tag in seen_tags:
+                    continue
+                seen_tags.add(tag)
+                server = item.get("server")
+                port = item.get("server_port") or item.get("port")
+                if not server:
+                    peers = item.get("peers")
+                    if isinstance(peers, list) and peers and isinstance(peers[0], dict):
+                        server = peers[0].get("address") or ""
+                        if not port:
+                            port = peers[0].get("port")
+                    elif isinstance(item.get("address"), str):
+                        server = item.get("address")
+                servers.append({
+                    "tag": tag,
+                    "name": self._display_server_name(tag),
+                    "type": str(item.get("type") or "unknown"),
+                    "server": str(server or ""),
+                    "port": str(port or ""),
+                    "source": source_key,
+                })
         return servers
 
     def _read_server_selection_state(self) -> dict:
@@ -917,16 +932,22 @@ WantedBy=default.target
             "success": False,
             "kept_tags": [],
         }
-        outbounds = config.get("outbounds", [])
-        if not isinstance(outbounds, list):
+        outbounds = config.get("outbounds")
+        endpoints = config.get("endpoints")
+        if outbounds is not None and not isinstance(outbounds, list):
             result["error"] = "outbounds is not a list"
             return result
+        if endpoints is not None and not isinstance(endpoints, list):
+            result["error"] = "endpoints is not a list"
+            return result
 
-        by_tag = {
-            outbound.get("tag"): outbound
-            for outbound in outbounds
-            if isinstance(outbound, dict) and outbound.get("tag")
-        }
+        outbounds_list = outbounds or []
+        endpoints_list = endpoints or []
+        by_tag = {}
+        for item in (*outbounds_list, *endpoints_list):
+            if isinstance(item, dict) and item.get("tag"):
+                by_tag[item["tag"]] = item
+
         if selected_tag not in by_tag:
             result["error"] = f"Selected server is not present in profile: {selected_tag}"
             return result
@@ -937,20 +958,29 @@ WantedBy=default.target
             tag = queue.pop(0)
             if tag in keep:
                 continue
-            outbound = by_tag.get(tag)
-            if not outbound:
+            entry = by_tag.get(tag)
+            if not entry:
                 continue
             keep.add(tag)
-            for ref in self._referenced_outbound_tags(outbound):
+            for ref in self._referenced_outbound_tags(entry):
                 if ref in by_tag and ref not in keep:
                     queue.append(ref)
 
-        config["outbounds"] = [
-            outbound
-            for outbound in outbounds
-            if isinstance(outbound, dict) and outbound.get("tag") in keep
+        if outbounds is not None:
+            config["outbounds"] = [
+                item for item in outbounds_list
+                if isinstance(item, dict) and item.get("tag") in keep
+            ]
+        if endpoints is not None:
+            config["endpoints"] = [
+                item for item in endpoints_list
+                if isinstance(item, dict) and item.get("tag") in keep
+            ]
+        result["kept_tags"] = [
+            item.get("tag")
+            for item in (*(config.get("outbounds") or []), *(config.get("endpoints") or []))
+            if isinstance(item, dict) and item.get("tag")
         ]
-        result["kept_tags"] = [outbound.get("tag") for outbound in config["outbounds"]]
         result["success"] = True
         return result
 
@@ -1405,8 +1435,8 @@ WantedBy=default.target
             result["error"] = error
             return result
 
-        if not rebuilt.get("outbounds"):
-            error = "Built config has no outbounds"
+        if not rebuilt.get("outbounds") and not rebuilt.get("endpoints"):
+            error = "Built config has no outbounds or endpoints"
             decky.logger.error(error)
             result["error"] = error
             return result
@@ -1586,8 +1616,8 @@ WantedBy=default.target
 
         summary = self._config_data_summary(parsed_config)
         result["profile_summary"] = summary
-        if not parsed_config.get("outbounds"):
-            result["error"] = "Refreshed profile has no outbounds"
+        if not parsed_config.get("outbounds") and not parsed_config.get("endpoints"):
+            result["error"] = "Refreshed profile has no outbounds or endpoints"
             try:
                 os.remove(temp_subscription_path)
             except FileNotFoundError:
@@ -1792,16 +1822,32 @@ WantedBy=default.target
         meta = self._profile_meta(profile_id)
         if not meta.get("exists"):
             return {"success": False, "message": "Profile not found"}
-        if not meta.get("has_url"):
-            return {"success": False, "message": "This profile has no subscription URL"}
         if not os.path.exists(CLI_PATH):
             return {"success": False, "message": "HiddifyCli is not installed"}
 
-        url = self._profile_url(profile_id)
-        parse_result = self._parse_remote_profile(profile_id, url)
-        if not parse_result.get("success"):
-            self._debug_event("refresh_profile.parse_failed", profile_id=profile_id, parse=parse_result)
-            return {"success": False, "message": "Failed to update subscription. Open Logs for diagnostics."}
+        is_remote = bool(meta.get("has_url"))
+        is_active = bool(meta.get("active"))
+
+        if is_remote:
+            url = self._profile_url(profile_id)
+            parse_result = self._parse_remote_profile(profile_id, url)
+            if not parse_result.get("success"):
+                self._debug_event("refresh_profile.parse_failed", profile_id=profile_id, parse=parse_result)
+                return {"success": False, "message": "Failed to update subscription. Open Logs for diagnostics."}
+        else:
+            normalized = self._normalized_profile_config(profile_id)
+            if not normalized.get("success"):
+                self._debug_event("refresh_profile.local_read_failed", profile_id=profile_id, normalized=normalized)
+                return {"success": False, "message": "Failed to read local profile config. Open Logs for diagnostics."}
+            service_cfg = normalized.get("service_config") or {}
+            if not service_cfg.get("outbounds") and not service_cfg.get("endpoints"):
+                self._debug_event("refresh_profile.local_empty", profile_id=profile_id, normalized=normalized)
+                return {"success": False, "message": "Local profile has no servers or endpoints"}
+            parse_result = {
+                "success": True,
+                "method": "local.reload",
+                "profile_summary": normalized.get("profile_summary", {}),
+            }
 
         info = self._profile_server_info(profile_id)
         selection_reset = self._reset_invalid_server_selection(profile_id, info)
@@ -1809,15 +1855,22 @@ WantedBy=default.target
         applied = False
         reload_result = {}
         rollback = {}
-        # When the VPN is active, only rebuild+apply if the user asked for it
-        # (apply_now); otherwise keep the live config untouched (deferred).
-        if vpn_active and not apply_now:
+        # Only rebuild / hot-apply current-config.json when refreshing the
+        # active profile (never overwrite the active profile's runtime config
+        # when refreshing an inactive profile).
+        if not is_active:
+            self._debug_event(
+                "refresh_profile.rebuild_skipped_inactive",
+                profile_id=profile_id,
+                is_remote=is_remote,
+            )
+        elif vpn_active and not apply_now:
             self._debug_event(
                 "refresh_profile.rebuild_skipped_vpn_active",
                 profile_id=profile_id,
                 note="current-config.json untouched; start_vpn will rebuild from configs/<id>.json on next start",
             )
-        elif not vpn_active or apply_now:
+        else:
             # VPN off: rebuild straight into current-config.json (applied on next start).
             # VPN on + apply_now: rebuild into current-config.json then hot-reload
             # via Clash API so the running session picks up the new servers now.
@@ -1830,7 +1883,14 @@ WantedBy=default.target
                     selection_reset=selection_reset,
                     rebuild=rebuild,
                 )
-                return {"success": False, "message": "Updated subscription, but failed to rebuild config. Open Logs."}
+                return {
+                    "success": False,
+                    "message": (
+                        "Updated subscription, but failed to rebuild config. Open Logs."
+                        if is_remote
+                        else "Failed to rebuild local profile config. Open Logs."
+                    ),
+                }
             applied = True
 
             if vpn_active and apply_now:
@@ -1864,7 +1924,11 @@ WantedBy=default.target
                     self._debug_event("refresh_profile.rollback_after_failed_reload", profile_id=profile_id, rollback=rollback)
                     return {
                         "success": False,
-                        "message": "Update downloaded, but hot-reload failed — reverted to the previous config.",
+                        "message": (
+                            "Update downloaded, but hot-reload failed — reverted to the previous config."
+                            if is_remote
+                            else "Config reload failed — reverted to the previous config."
+                        ),
                         "applied": False,
                         "reverted": True,
                     }
@@ -1876,6 +1940,8 @@ WantedBy=default.target
         self._debug_event(
             "refresh_profile.done",
             profile_id=profile_id,
+            is_remote=is_remote,
+            is_active=is_active,
             profile_meta=self._profile_meta(profile_id),
             parse=parse_result,
             selection_reset=selection_reset,
@@ -1888,12 +1954,22 @@ WantedBy=default.target
             server_info=refreshed_info,
         )
         count = refreshed_info.get("count", 0)
-        if applied and vpn_active and apply_now:
-            message = f"Servers updated and applied: {count}"
-        elif applied:
-            message = f"Servers updated: {count}"
+        if is_remote:
+            if applied and vpn_active and apply_now:
+                message = f"Servers updated and applied: {count}"
+            elif applied:
+                message = f"Servers updated: {count}"
+            elif not is_active:
+                message = f"Servers updated: {count}"
+            else:
+                message = f"Servers updated: {count} \u00b7 saved (applies on next VPN start)"
         else:
-            message = f"Servers updated: {count} \u00b7 saved (applies on next VPN start)"
+            if applied and vpn_active and apply_now:
+                message = f"Config reloaded and applied: {count}"
+            elif applied:
+                message = f"Config reloaded: {count}"
+            else:
+                message = f"Config reloaded: {count} \u00b7 ready"
         return {
             "success": True,
             "message": message,
@@ -2423,6 +2499,9 @@ polkit.addRule(function(action, subject) {
         "org.freedesktop.resolve1.set-llmnr": YES,
         "org.freedesktop.resolve1.set-mdns": YES,
         "org.freedesktop.resolve1.revert": YES,
+        "org.freedesktop.resolve1.flush-caches": YES,
+        "org.freedesktop.resolve1.reset-server-features": YES,
+        "org.freedesktop.resolve1.reset-statistics": YES,
         "org.freedesktop.network1.set-domains": YES,
         "org.freedesktop.network1.set-default-route": YES,
         "org.freedesktop.network1.set-dns-servers": YES,
@@ -2432,10 +2511,15 @@ polkit.addRule(function(action, subject) {
         "org.freedesktop.network1.set-llmnr": YES,
         "org.freedesktop.network1.set-mdns": YES,
         "org.freedesktop.network1.revert-dns": YES,
+        "org.freedesktop.network1.reconfigure": YES,
+        "org.freedesktop.network1.reload": YES,
+        "org.freedesktop.network1.renew": YES,
+        "org.freedesktop.network1.forcerenew": YES,
         "org.freedesktop.NetworkManager.network-control": YES,
         "org.freedesktop.NetworkManager.reload": YES,
         "org.freedesktop.NetworkManager.settings.modify.global-dns": YES,
         "org.freedesktop.NetworkManager.settings.modify.system": YES,
+        "org.freedesktop.NetworkManager.settings.modify.own": YES,
         "org.freedesktop.NetworkManager.wifi.share.open": YES
     };
     if (subject.user == "deck") {
