@@ -254,7 +254,8 @@ function VpnPanel() {
     // - VPN OFF: apply_now=false -> rebuild current-config.json; it applies on
     //   the next start.
     setRefreshingProfileId(profileId);
-    const applyNow = Boolean(status.connected || status.running);
+    const targetIsActive = Boolean(profiles.find(p => p.id === profileId)?.active);
+    const applyNow = Boolean((status.connected || status.running) && targetIsActive);
     try {
       const r = await refreshProfile(profileId, applyNow);
       if (r.success) {
@@ -342,55 +343,57 @@ function VpnPanel() {
                     marginBottom: 8,
                   }}
                 >
-                  {p.remote && (
-                    <FocusButton
-                      role="button"
-                      aria-label={`Update ${p.name}`}
-                      aria-disabled={Boolean(refreshingProfileId)}
-                      title={refreshingProfileId === p.id ? `Updating ${p.name}...` : `Update ${p.name}`}
-                      onActivate={(ev: any) => {
-                        ev?.stopPropagation?.();
-                        handleRefreshProfile(p.id);
-                      }}
-                      onClick={(ev: any) => {
-                        ev.preventDefault();
-                        ev.stopPropagation();
-                        handleRefreshProfile(p.id);
-                      }}
-                      baseStyle={{
-                        width: 34,
-                        minWidth: 34,
-                        height: 34,
-                        minHeight: 34,
-                        borderRadius: "50%",
-                        border: "1.5px solid rgba(74, 222, 128, 0.95)",
-                        background: refreshingProfileId === p.id ? "rgba(74, 222, 128, 0.28)" : "rgba(74, 222, 128, 0.16)",
-                        color: "#4ade80",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        padding: 0,
-                        fontSize: 18,
-                        fontWeight: 800,
-                        lineHeight: 1,
-                        boxShadow: "0 0 10px rgba(74, 222, 128, 0.35)",
-                        opacity: isBusy || (refreshingProfileId && refreshingProfileId !== p.id) ? 0.45 : 1,
-                        // Stay pressable while the VPN is on so we can warn the user;
-                        // only fully block during an in-flight refresh.
-                        pointerEvents: refreshingProfileId ? "none" : "auto",
-                        transition: "transform 0.1s ease, box-shadow 0.1s ease",
-                      }}
-                      focusStyle={{
-                        background: "rgba(74, 222, 128, 0.5)",
-                        color: "#ffffff",
-                        transform: "scale(1.12)",
-                        border: "1.5px solid #ffffff",
-                        boxShadow: "0 0 0 3px rgba(74, 222, 128, 0.95), 0 0 16px rgba(74, 222, 128, 0.8)",
-                      }}
-                    >
-                      {refreshingProfileId === p.id ? <Spinner style={{ width: 13, height: 13 }} /> : <span>↻</span>}
-                    </FocusButton>
-                  )}
+                  <FocusButton
+                    role="button"
+                    aria-label={p.remote ? `Update ${p.name}` : `Reload ${p.name}`}
+                    aria-disabled={Boolean(refreshingProfileId)}
+                    title={
+                      refreshingProfileId === p.id
+                        ? (p.remote ? `Updating ${p.name}...` : `Reloading ${p.name}...`)
+                        : (p.remote ? `Update ${p.name}` : `Reload ${p.name}`)
+                    }
+                    onActivate={(ev: any) => {
+                      ev?.stopPropagation?.();
+                      handleRefreshProfile(p.id);
+                    }}
+                    onClick={(ev: any) => {
+                      ev.preventDefault();
+                      ev.stopPropagation();
+                      handleRefreshProfile(p.id);
+                    }}
+                    baseStyle={{
+                      width: 34,
+                      minWidth: 34,
+                      height: 34,
+                      minHeight: 34,
+                      borderRadius: "50%",
+                      border: "1.5px solid rgba(74, 222, 128, 0.95)",
+                      background: refreshingProfileId === p.id ? "rgba(74, 222, 128, 0.28)" : "rgba(74, 222, 128, 0.16)",
+                      color: "#4ade80",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      padding: 0,
+                      fontSize: 18,
+                      fontWeight: 800,
+                      lineHeight: 1,
+                      boxShadow: "0 0 10px rgba(74, 222, 128, 0.35)",
+                      opacity: isBusy || (refreshingProfileId && refreshingProfileId !== p.id) ? 0.45 : 1,
+                      // Stay pressable while the VPN is on so we can hot-apply or warn;
+                      // only fully block during an in-flight refresh.
+                      pointerEvents: refreshingProfileId ? "none" : "auto",
+                      transition: "transform 0.1s ease, box-shadow 0.1s ease",
+                    }}
+                    focusStyle={{
+                      background: "rgba(74, 222, 128, 0.5)",
+                      color: "#ffffff",
+                      transform: "scale(1.12)",
+                      border: "1.5px solid #ffffff",
+                      boxShadow: "0 0 0 3px rgba(74, 222, 128, 0.95), 0 0 16px rgba(74, 222, 128, 0.8)",
+                    }}
+                  >
+                    {refreshingProfileId === p.id ? <Spinner style={{ width: 13, height: 13 }} /> : <span>↻</span>}
+                  </FocusButton>
                   <FocusButton
                     role="button"
                     aria-label={`Select ${p.name}`}
@@ -409,7 +412,7 @@ function VpnPanel() {
                       alignItems: "center",
                       gap: 8,
                       width: "auto",
-                      maxWidth: p.remote ? "calc(100% - 42px)" : "100%",
+                      maxWidth: "calc(100% - 42px)",
                       minHeight: 34,
                       border: p.active ? "1px solid rgba(74, 222, 128, 0.4)" : "1px solid rgba(255,255,255,0.12)",
                       borderRadius: 999,
