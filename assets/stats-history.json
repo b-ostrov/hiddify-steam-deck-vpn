@@ -1,33 +1,6 @@
 {
   "points": [
     {
-      "timestamp": "2026-10-27T00:32:27.485Z",
-      "totalDownloads": 9541,
-      "stars": 31,
-      "views14d": 671,
-      "viewUniques14d": 158,
-      "clones14d": 509,
-      "cloneUniques14d": 71
-    },
-    {
-      "timestamp": "2026-10-27T06:22:44.286Z",
-      "totalDownloads": 9548,
-      "stars": 31,
-      "views14d": 671,
-      "viewUniques14d": 158,
-      "clones14d": 509,
-      "cloneUniques14d": 71
-    },
-    {
-      "timestamp": "2026-10-27T13:19:20.900Z",
-      "totalDownloads": 9564,
-      "stars": 31,
-      "views14d": 671,
-      "viewUniques14d": 158,
-      "clones14d": 509,
-      "cloneUniques14d": 71
-    },
-    {
       "timestamp": "2026-10-27T19:28:04.847Z",
       "totalDownloads": 9572,
       "stars": 31,
@@ -1245,6 +1218,15 @@
     {
       "timestamp": "2026-12-11T00:19:03.301Z",
       "totalDownloads": 13002,
+      "stars": 38,
+      "views14d": 671,
+      "viewUniques14d": 158,
+      "clones14d": 509,
+      "cloneUniques14d": 71
+    },
+    {
+      "timestamp": "2026-12-11T16:30:26.949Z",
+      "totalDownloads": 13025,
       "stars": 38,
       "views14d": 671,
       "viewUniques14d": 158,
