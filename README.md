@@ -69,13 +69,13 @@ More details: [Steam Deck VPN for Game Mode and Desktop Mode](docs/steam-deck-vp
 
 ## Latest Release
 
-Latest stable build: **v1.4.0**
+Latest stable build: **v1.4.1**
 
-- Release: https://github.com/b-ostrov/hiddify-steam-deck-vpn/releases/tag/v1.4.0
-- Installer: `Hiddify-linux-x64-v1.4.0.bin`
-- Decky plugin: `decky-hiddify-v1.4.0.zip`
+- Release: https://github.com/b-ostrov/hiddify-steam-deck-vpn/releases/tag/v1.4.1
+- Installer: `Hiddify-linux-x64-v1.4.1.bin`
+- Decky plugin: `decky-hiddify-v1.4.1.zip`
 
-This major release upgrades the bundled Desktop Mode Hiddify client and VPN core from **v4.1.2** to upstream **[hiddify/hiddify-app v5.9.15](https://github.com/hiddify/hiddify-app/releases/tag/v5.9.15)** (`xray-core v26.11.9`, Chrome 155 TLS fingerprint, ECH, OpenVPN `.ovpn`, XHTTP/WARP/Psiphon/AmneziaWG/WireGuard, Fake IP persistence, lower CPU/battery usage), adds **WireGuard / AmneziaWG (`endpoints`) support and `↻` reload for local file profiles** in Game Mode, **eliminates the SteamOS password prompt on VPN reconnect** (`resolve1.flush-caches`), prevents Desktop GUI / Game Mode gRPC port conflicts, and preserves all security & DeckyHub fixes ([#15](https://github.com/b-ostrov/hiddify-steam-deck-vpn/issues/15), [#16](https://github.com/b-ostrov/hiddify-steam-deck-vpn/pull/16) — [@denlo-0](https://github.com/denlo-0); [#17](https://github.com/b-ostrov/hiddify-steam-deck-vpn/issues/17) — [@mazillka](https://github.com/mazillka)), zero-drop refresh-over-VPN ([#13](https://github.com/b-ostrov/hiddify-steam-deck-vpn/issues/13)), and installer taskbar scroll fix ([#12](https://github.com/b-ostrov/hiddify-steam-deck-vpn/issues/12)).
+This hotfix release fixes Desktop Mode VPN startup failures (`the VPN service was installed but did not start with this app build`, [#22](https://github.com/b-ostrov/hiddify-steam-deck-vpn/issues/22) — thanks [@lsadegian20](https://github.com/lsadegian20)!) by installing, hardening (`0711` service dir, `UMask=0022`, `0644` `build.id`, user-owned `control.secret`), and verifying `HiddifyAdminBG.service` directly during installation and self-healing it in `/opt/hiddify/hiddify-gui`. It keeps all **v1.4.0** upgrades — upstream **[hiddify/hiddify-app v5.9.15](https://github.com/hiddify/hiddify-app/releases/tag/v5.9.15)** (`xray-core v26.11.9`, Chrome 155 TLS fingerprint, ECH, OpenVPN `.ovpn`, XHTTP/WARP/Psiphon/AmneziaWG/WireGuard, Fake IP persistence, lower CPU/battery usage), **WireGuard / AmneziaWG (`endpoints`) support and `↻` reload for local file profiles** in Game Mode, **no SteamOS password prompt on VPN reconnect** (`resolve1.flush-caches`), Desktop GUI / Game Mode conflict prevention, and all security & DeckyHub fixes ([#15](https://github.com/b-ostrov/hiddify-steam-deck-vpn/issues/15), [#16](https://github.com/b-ostrov/hiddify-steam-deck-vpn/pull/16) — [@denlo-0](https://github.com/denlo-0); [#17](https://github.com/b-ostrov/hiddify-steam-deck-vpn/issues/17) — [@mazillka](https://github.com/mazillka)), zero-drop refresh-over-VPN ([#13](https://github.com/b-ostrov/hiddify-steam-deck-vpn/issues/13)), and installer taskbar scroll fix ([#12](https://github.com/b-ostrov/hiddify-steam-deck-vpn/issues/12)).
 
 ## Demo
 
@@ -103,8 +103,8 @@ This demo shows the Decky plugin in Game Mode with both single-server and multi-
 
 | File | Description |
 |------|-------------|
-| `Hiddify-linux-x64-v1.4.0.bin` | Self-extracting installer (~74 MB, Hiddify v5.9.15). Installs the desktop client and bundled Decky plugin |
-| `decky-hiddify-v1.4.0.zip` | Standalone Decky plugin archive for manual install or debugging |
+| `Hiddify-linux-x64-v1.4.1.bin` | Self-extracting installer (~74 MB, Hiddify v5.9.15). Installs the desktop client and bundled Decky plugin |
+| `decky-hiddify-v1.4.1.zip` | Standalone Decky plugin archive for manual install or debugging |
 | `installer-src/` | Installer source (install.sh + all bundled files) |
 
 ---
@@ -125,9 +125,9 @@ Open **Konsole** and run:
 
 ```bash
 cd ~/Downloads
-curl -L -o Hiddify-linux-x64-v1.4.0.bin \
-  https://github.com/b-ostrov/hiddify-steam-deck-vpn/releases/download/v1.4.0/Hiddify-linux-x64-v1.4.0.bin
-chmod +x Hiddify-linux-x64-v1.4.0.bin
+curl -L -o Hiddify-linux-x64-v1.4.1.bin \
+  https://github.com/b-ostrov/hiddify-steam-deck-vpn/releases/download/v1.4.1/Hiddify-linux-x64-v1.4.1.bin
+chmod +x Hiddify-linux-x64-v1.4.1.bin
 ```
 
 ### 2. Run the installer
@@ -135,7 +135,7 @@ chmod +x Hiddify-linux-x64-v1.4.0.bin
 From the same Konsole window:
 
 ```bash
-bash ~/Downloads/Hiddify-linux-x64-v1.4.0.bin
+bash ~/Downloads/Hiddify-linux-x64-v1.4.1.bin
 ```
 
 The installer automatically:
@@ -174,10 +174,10 @@ The `.bin` installer already installs the bundled Decky plugin. Manual plugin in
 
 ```bash
 cd ~/Downloads
-curl -L -o decky-hiddify-v1.4.0.zip \
-  https://github.com/b-ostrov/hiddify-steam-deck-vpn/releases/download/v1.4.0/decky-hiddify-v1.4.0.zip
+curl -L -o decky-hiddify-v1.4.1.zip \
+  https://github.com/b-ostrov/hiddify-steam-deck-vpn/releases/download/v1.4.1/decky-hiddify-v1.4.1.zip
 sudo rm -rf /home/deck/homebrew/plugins/decky-hiddify
-sudo unzip -o decky-hiddify-v1.4.0.zip -d /home/deck/homebrew/plugins/
+sudo unzip -o decky-hiddify-v1.4.1.zip -d /home/deck/homebrew/plugins/
 sudo systemctl restart plugin_loader
 ```
 
@@ -287,7 +287,7 @@ cd ~/.local/share/app.hiddify.com
 
 ---
 
-## Decky Plugin (v1.4.0)
+## Decky Plugin (v1.4.1)
 
 The `decky-hiddify` plugin adds VPN control to Quick Access Menu (the `···` button).
 
@@ -350,7 +350,7 @@ Three large upstream binaries are **not** included in this repo. Download them f
 Then rebuild the self-extracting installer:
 
 ```bash
-makeself --nox11 release/installer-src/ Hiddify-linux-x64-v1.4.0.bin "Hiddify VPN v1.4.0" bash setup.sh
+makeself --nox11 release/installer-src/ Hiddify-linux-x64-v1.4.1.bin "Hiddify VPN v1.4.1" bash setup.sh
 ```
 
 ### Decky Plugin

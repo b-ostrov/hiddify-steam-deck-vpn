@@ -1,7 +1,7 @@
 {
   "name": "decky-hiddify",
   "type": "module",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Hiddify VPN control plugin for Decky Loader",
   "repository": "https://github.com/b-ostrov/hiddify-steam-deck-vpn",
   "scripts": {
