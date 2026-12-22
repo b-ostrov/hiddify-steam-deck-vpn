@@ -96,7 +96,7 @@ uninstall_hiddify() {
     systemctl disable hiddify.service 2>/dev/null || true
     systemctl disable HiddifyAdminBG.service 2>/dev/null || true
     rm -f /etc/systemd/system/hiddify.service /etc/systemd/system/HiddifyAdminBG.service
-    rm -rf /var/lib/hiddify-admin-bgservice
+    rm -rf /etc/systemd/system/HiddifyAdminBG.service.d /var/lib/hiddify-admin-bgservice
     systemctl daemon-reload 2>/dev/null || true
 
     # Disable & remove user service
@@ -344,13 +344,120 @@ fi
 # GUI wrapper script (used by the desktop shortcut)
 # Stop Game Mode managed VPN service before launching Desktop GUI so they never
 # collide on 127.0.0.1:17078 (Hiddify v5.9+ uses mTLS gRPC) or tun0.
+# Also ensure USER is set (required by Hiddify v5.9+ to own control.secret) and
+# bring up HiddifyAdminBG.service if installed and stopped (issue #22).
 cat > "$INSTALL_DIR/hiddify-gui" << 'WRAPPER'
 #!/bin/bash
+export USER="${USER:-$(id -un)}"
 systemctl --user stop hiddify 2>/dev/null || true
-cd "$(dirname "$(readlink -f "$0")")"
+DIR="$(dirname "$(readlink -f "$0")")"
+if [ -f /etc/systemd/system/HiddifyAdminBG.service ] && ! systemctl is-active --quiet HiddifyAdminBG.service 2>/dev/null; then
+    sudo -n "$DIR/HiddifyCli" admin_bgservice start >/dev/null 2>&1 || true
+fi
+cd "$DIR"
 exec ./hiddify "$@"
 WRAPPER
 chmod a+rx "$INSTALL_DIR/hiddify-gui"
+
+setup_admin_bg_service() {
+    local owner="$1"
+    local bg_dir="/var/lib/hiddify-admin-bgservice"
+    local bg_unit="/etc/systemd/system/HiddifyAdminBG.service"
+    local bg_dropin_dir="/etc/systemd/system/HiddifyAdminBG.service.d"
+
+    if ! command -v systemctl >/dev/null 2>&1 || [ ! -d /run/systemd/system ]; then
+        warn "  systemd not active — skipping HiddifyAdminBG.service setup"
+        return 0
+    fi
+
+    if [ -z "$owner" ] || ! id -u "$owner" >/dev/null 2>&1; then
+        owner="root"
+    fi
+
+    info "  Configuring HiddifyAdminBG.service for Desktop VPN mode (owner: $owner)..."
+
+    # Remove any stale unit so kardianos/service cannot hit its disabled-unit
+    # Uninstall() early-return / 'Init already exists' bug on reinstall.
+    systemctl stop HiddifyAdminBG.service 2>/dev/null || true
+    systemctl disable HiddifyAdminBG.service 2>/dev/null || true
+    rm -f "$bg_unit"
+    systemctl daemon-reload 2>/dev/null || true
+
+    # Repair 0700 directories left by AppImage or strict umasks (upstream
+    # hiddify/hiddify-app#2822 / hiddify-core 6f90f99) and clear stale build.id.
+    if [ -L "$bg_dir" ]; then
+        rm -f "$bg_dir"
+    fi
+    mkdir -p "$bg_dir"
+    chown root:root "$bg_dir"
+    chmod 0711 "$bg_dir"
+    rm -f "$bg_dir/build.id"
+
+    # Guarantee readable build.id (0644) across future restarts/reboots even if
+    # the host sets a restrictive systemd DefaultUMask.
+    mkdir -p "$bg_dropin_dir"
+    cat > "$bg_dropin_dir/10-umask.conf" << 'DROPIN'
+[Service]
+UMask=0022
+DROPIN
+    chmod 0644 "$bg_dropin_dir/10-umask.conf"
+    systemctl daemon-reload 2>/dev/null || true
+
+    local install_out=""
+    if ! install_out="$( (umask 0022 && "$INSTALL_DIR/HiddifyCli" admin_bgservice install "$owner") 2>&1 )"; then
+        warn "  HiddifyAdminBG.service install returned non-zero: $install_out"
+    fi
+
+    local expected_build_id=""
+    expected_build_id="$("$INSTALL_DIR/HiddifyCli" admin_bgservice build-id 2>/dev/null | awk 'NF {print $1; exit}' || true)"
+
+    local ready=0
+    local i
+    for i in $(seq 1 20); do
+        chmod 0711 "$bg_dir" 2>/dev/null || true
+        if [ -f "$bg_dir/control.secret" ]; then
+            chown "$owner" "$bg_dir/control.secret" 2>/dev/null || true
+            chmod 0600 "$bg_dir/control.secret" 2>/dev/null || true
+        fi
+        if [ -f "$bg_dir/build.id" ]; then
+            chmod 0644 "$bg_dir/build.id" 2>/dev/null || true
+        fi
+
+        local stamped=""
+        [ -f "$bg_dir/build.id" ] && stamped="$(tr -d '[:space:]' < "$bg_dir/build.id" 2>/dev/null || true)"
+
+        local port_up=0
+        if command -v ss >/dev/null 2>&1; then
+            ss -ltn 2>/dev/null | grep -q ':18020[[:space:]]' && port_up=1 || true
+        elif timeout 1 bash -c 'exec 3<>/dev/tcp/127.0.0.1/18020' 2>/dev/null; then
+            port_up=1
+        fi
+
+        if systemctl is-active --quiet HiddifyAdminBG.service 2>/dev/null \
+           && [ -n "$stamped" ] \
+           && { [ -z "$expected_build_id" ] || [ "$stamped" = "$expected_build_id" ]; } \
+           && [ "$port_up" -eq 1 ]; then
+            ready=1
+            break
+        fi
+        sleep 0.5
+    done
+
+    chmod 0711 "$bg_dir" 2>/dev/null || true
+    [ -f "$bg_dir/control.secret" ] && chown "$owner" "$bg_dir/control.secret" 2>/dev/null && chmod 0600 "$bg_dir/control.secret" 2>/dev/null || true
+    [ -f "$bg_dir/build.id" ] && chmod 0644 "$bg_dir/build.id" 2>/dev/null || true
+
+    if [ "$ready" -eq 1 ]; then
+        if [ "$owner" != "root" ] && ! su -s /bin/sh "$owner" -c "test -r '$bg_dir/control.secret' && test -r '$bg_dir/build.id'" 2>/dev/null; then
+            warn "  HiddifyAdminBG.service is running, but $owner cannot read $bg_dir credentials"
+        else
+            ok "HiddifyAdminBG.service installed and ready (Desktop VPN mode)"
+        fi
+    else
+        warn "  HiddifyAdminBG.service did not become ready within 10s (Desktop VPN mode may prompt for auth)"
+        journalctl -u HiddifyAdminBG.service -n 20 --no-pager 2>/dev/null || true
+    fi
+}
 
 # ── [3/6] systemd service ──────────────────────────────────────────────────────
 
@@ -487,6 +594,7 @@ EOF
     chown -R deck:deck "$APP_DIR" "$SYSTEM_APP_DIR" 2>/dev/null || true
 
     ok "User systemd service configured (Steam Deck, manual start only)"
+    setup_admin_bg_service "deck"
 else
     # Regular Linux: system service with AmbientCapabilities
     CURRENT_USER="${SUDO_USER:-$(logname 2>/dev/null || echo root)}"
@@ -516,6 +624,7 @@ EOF
     systemctl daemon-reload
     systemctl disable hiddify 2>/dev/null || true
     ok "System systemd service configured (manual start only)"
+    setup_admin_bg_service "$CURRENT_USER"
 fi
 
 # ── [4/6] /dev/net/tun ────────────────────────────────────────────────────────

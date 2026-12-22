@@ -762,7 +762,10 @@ class HiddifyWizard(Gtk.Window):
 
     def _run_install(self):
         total = 6 if self.install_decky else 5
-        step_map = {"[1/5]": 1, "[2/5]": 2, "[3/5]": 3, "[4/5]": 4, "[5/5]": 5}
+        step_map = {
+            "[1/6]": 1, "[2/6]": 2, "[3/6]": 3, "[4/6]": 4, "[5/6]": 5, "[6/6]": 6,
+            "[1/5]": 1, "[2/5]": 2, "[3/5]": 3, "[4/5]": 4, "[5/5]": 5,
+        }
 
         def set_bar(frac):
             GLib.idle_add(lambda: (
@@ -1052,7 +1055,7 @@ class AlreadyInstalledWindow(Gtk.Window):
                      "systemctl stop HiddifyAdminBG.service hiddify.service 2>/dev/null || true; "
                      "systemctl disable HiddifyAdminBG.service hiddify.service 2>/dev/null || true; "
                      "rm -f /etc/systemd/system/HiddifyAdminBG.service /etc/systemd/system/hiddify.service; "
-                     "rm -rf /var/lib/hiddify-admin-bgservice; "
+                     "rm -rf /etc/systemd/system/HiddifyAdminBG.service.d /var/lib/hiddify-admin-bgservice; "
                      "systemctl daemon-reload 2>/dev/null || true"],
                     ["sudo", "-S", "bash", "-c",
                      "su -l deck -c 'XDG_RUNTIME_DIR=/run/user/1000 "
