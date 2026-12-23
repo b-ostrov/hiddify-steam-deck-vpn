@@ -2,7 +2,9 @@ name: Update stats ticker
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 */2 * * *"
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +19,8 @@ jobs:
 
       - name: Update ticker SVG
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_STATS_TOKEN || github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
         run: node scripts/update-stats-ticker.mjs
 
       - name: Commit changes

@@ -2,7 +2,7 @@
 
 <img src="https://raw.githubusercontent.com/b-ostrov/hiddify-steam-deck-vpn/main/assets/cover.png" alt="Hiddify VPN for Steam Deck and SteamOS with Decky Loader Game Mode plugin" width="100%"/>
 
-<img src="https://raw.githubusercontent.com/b-ostrov/hiddify-steam-deck-vpn/main/assets/stats-ticker.svg" alt="Live project stats: weekly downloads, repository visits, clones, stars, and star request" width="100%"/>
+<img src="https://raw.githubusercontent.com/b-ostrov/hiddify-steam-deck-vpn/main/assets/stats-ticker.svg" alt="Live project stats: all-time and 7-day downloads, latest release, visits, clones, stars, forks, and star request" width="100%"/>
 
 ## 💖 Support This Project
 
