@@ -1220,6 +1220,20 @@
       "cloneUniques14d": 199,
       "trackedViews": 898,
       "trackedClones": 561
+    },
+    {
+      "timestamp": "2026-12-26T05:47:02.617Z",
+      "totalDownloads": 13863,
+      "stars": 40,
+      "forks": 4,
+      "latestRelease": "v1.4.1",
+      "releaseCount": 28,
+      "views14d": 773,
+      "viewUniques14d": 328,
+      "clones14d": 492,
+      "cloneUniques14d": 201,
+      "trackedViews": 942,
+      "trackedClones": 581
     }
   ],
   "dailyViews": {
@@ -1290,6 +1304,10 @@
     "2026-12-24": {
       "count": 37,
       "uniques": 15
+    },
+    "2026-12-25": {
+      "count": 44,
+      "uniques": 26
     }
   },
   "dailyClones": {
@@ -1360,6 +1378,10 @@
     "2026-12-24": {
       "count": 42,
       "uniques": 24
+    },
+    "2026-12-25": {
+      "count": 20,
+      "uniques": 11
     }
   }
 }
