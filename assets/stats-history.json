@@ -1,24 +1,6 @@
 {
   "points": [
     {
-      "timestamp": "2026-11-13T17:50:32.348Z",
-      "totalDownloads": 11111,
-      "stars": 31,
-      "views14d": 671,
-      "viewUniques14d": 158,
-      "clones14d": 509,
-      "cloneUniques14d": 71
-    },
-    {
-      "timestamp": "2026-11-13T23:39:17.411Z",
-      "totalDownloads": 11144,
-      "stars": 31,
-      "views14d": 671,
-      "viewUniques14d": 158,
-      "clones14d": 509,
-      "cloneUniques14d": 71
-    },
-    {
       "timestamp": "2026-11-14T06:39:07.122Z",
       "totalDownloads": 11163,
       "stars": 31,
@@ -1278,6 +1260,20 @@
     {
       "timestamp": "2026-12-28T16:48:32.618Z",
       "totalDownloads": 14010,
+      "stars": 40,
+      "forks": 4,
+      "latestRelease": "v1.4.1",
+      "releaseCount": 28,
+      "views14d": 767,
+      "viewUniques14d": 320,
+      "clones14d": 549,
+      "cloneUniques14d": 208,
+      "trackedViews": 1098,
+      "trackedClones": 654
+    },
+    {
+      "timestamp": "2026-12-29T01:49:27.552Z",
+      "totalDownloads": 14026,
       "stars": 40,
       "forks": 4,
       "latestRelease": "v1.4.1",
